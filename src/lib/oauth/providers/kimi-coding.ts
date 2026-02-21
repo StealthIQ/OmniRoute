@@ -59,9 +59,24 @@ export const kimiCoding = {
       data: data,
     };
   },
-  mapTokens: (tokens) => ({
-    accessToken: tokens.access_token,
-    refreshToken: tokens.refresh_token,
-    expiresIn: tokens.expires_in,
-  }),
+  mapTokens: (tokens) => {
+    // Extract user_id from access_token JWT to distinguish between accounts
+    let userId = null;
+    if (tokens.access_token) {
+      try {
+        const payload = tokens.access_token.split(".")[1];
+        const decoded = JSON.parse(Buffer.from(payload, "base64").toString());
+        userId = decoded.user_id || null;
+      } catch {
+        // Ignore JWT parsing errors
+      }
+    }
+    return {
+      accessToken: tokens.access_token,
+      refreshToken: tokens.refresh_token,
+      expiresIn: tokens.expires_in,
+      email: userId, // Use user_id as unique identifier (stored in email field for upsert logic)
+      providerSpecificData: { kimiUserId: userId },
+    };
+  },
 };
