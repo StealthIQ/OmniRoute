@@ -1822,7 +1822,9 @@ function ConnectionRow({
   hasProxy,
 }) {
   const displayName = isOAuth
-    ? connection.name || connection.email || connection.displayName || "OAuth Account"
+    ? connection.name ||
+      connection.displayName ||
+      (connection.email?.includes("@") ? connection.email : "OAuth Account")
     : connection.name;
 
   // Use useState + useEffect for impure Date.now() to avoid calling during render
@@ -2312,7 +2314,7 @@ function EditConnectionModal({ isOpen, connection, onSave, onClose }) {
           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
           placeholder={isOAuth ? "Account name" : "Production Key"}
         />
-        {isOAuth && connection.email && (
+        {isOAuth && connection.email && connection.email.includes("@") && (
           <div className="bg-sidebar/50 p-3 rounded-lg">
             <p className="text-sm text-text-muted mb-1">Email</p>
             <p className="font-medium">{connection.email}</p>

@@ -78,7 +78,8 @@ export async function createProviderConnection(data: any) {
   // Generate name
   let connectionName = data.name || null;
   if (!connectionName && data.authType === "oauth") {
-    if (data.email) {
+    // Only use email as name if it's a real email (contains @)
+    if (data.email && data.email.includes("@")) {
       connectionName = data.email;
     } else {
       const count =
